@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Use venv for shell commands",
+  "description": "Before any shell command is executed, remind the agent to activate the Python virtual environment (.venv) so all Python/pip commands run in the correct isolated environment.",
+  "version": "1",
+  "when": {
+    "type": "preToolUse",
+    "toolTypes": [
+      "shell"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If this shell command involves Python or pip, ensure it runs inside the virtual environment by prefixing with `source .venv/bin/activate &&` or using `.venv/bin/python` / `.venv/bin/pip` directly. If the .venv doesn't exist yet, create it first with `python3 -m venv .venv`. Non-Python commands (node, npm, git, etc.) can run without the venv."
+  }
+}

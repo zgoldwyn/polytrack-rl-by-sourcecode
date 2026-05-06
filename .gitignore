@@ -1,0 +1,10 @@
+.venv/
+.venv312/
+node_modules/
+rl/bridge/node_modules/
+rl/models/
+rl/logs/
+rl/data/*.json
+__pycache__/
+*.pyc
+.DS_Store

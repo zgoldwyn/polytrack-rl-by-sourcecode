@@ -18278,6 +18278,8 @@ function deepClone(obj) {
                     a = new Ammo.btRigidBody(s);
                 Ammo.destroy(r), Ammo.destroy(s), hp(this, Wf, "m", op)
                     .call(this, a), cp(this, ep, t, "f")
+                this.groundBody = a;
+                window.__POLYTRACK_GROUND_BODY__ = a;
             }
             createMountains(e, t) {
                 if (e.length % 9 != 0)
@@ -18526,6 +18528,23 @@ function deepClone(obj) {
                             checkpointOrder: o
                         })
                 }))
+                // Export checkpoint positions to window for RL agent
+                const cpPositions = [];
+                Sp(this, bp, "f").forEach((parts, type) => {
+                    parts.forEach(p => {
+                        if (p.checkpointOrder != null) {
+                            cpPositions.push({
+                                x: p.x * 20,  // partWidth
+                                y: p.y * 5,   // partHeight
+                                z: p.z * 20,  // partLength
+                                order: p.checkpointOrder
+                            });
+                        }
+                    });
+                });
+                cpPositions.sort((a, b) => a.order - b.order);
+                window.__POLYTRACK_CHECKPOINTS__ = cpPositions;
+                console.log('[Game] Checkpoints exported:', cpPositions.length, cpPositions);
             }
             checkCheckpoint(e, t) {
                 return this.checkFinishOrCheckpoint(e, t)
@@ -19008,6 +19027,17 @@ function deepClone(obj) {
                 return $p(this, Pp, "f")
                     .getWheelInfo(e)
                     .m_raycastInfo.m_isInContact
+            }
+            isWheelOnGround(e) {
+                // Returns true if wheel is touching the ground plane (grass/off-track)
+                // Compares the wheel's contact body pointer to the ground plane body pointer
+                const wheelInfo = $p(this, Pp, "f").getWheelInfo(e);
+                if (!wheelInfo.m_raycastInfo.m_isInContact) return false;
+                const groundObj = wheelInfo.m_raycastInfo.m_groundObject;
+                if (!groundObj) return false;
+                const groundBody = window.__POLYTRACK_GROUND_BODY__;
+                if (!groundBody) return false;
+                return groundObj.H === groundBody.H;
             }
             getWheelSuspensionVelocity(e) {
                 return $p(this, Pp, "f")
@@ -19845,7 +19875,7 @@ function deepClone(obj) {
                 //if (isOdd(posSyncIndex) === false) { // index is even? => ghost car
                     let ghostCar = Ug(this, tg, "f")
                     ghostData.advancedCar = ghostCar
-                    console.log(ghostCar.getSpeedKmh())
+                    window.__POLYTRACK_CAR__ = ghostCar;
 
                     //console.log(firstCar.getSpeedKmh())
                     //console.log(nextCar.getSpeedKmh())
@@ -25301,6 +25331,7 @@ function deepClone(obj) {
                 }), nS(this, KM, e, "f"), nS(this, ZM, t, "f"), nS(this, JM, new Xs({
                     antialias: t.getSettingBoolean(jl.Antialiasing),
                     powerPreference: "high-performance",
+                    preserveDrawingBuffer: true,
                     canvas: e
                 }), "f"), rS(this, JM, "f")
                     .outputColorSpace = Y, rS(this, JM, "f")
